@@ -1,6 +1,6 @@
 # Folio
 
-A document-sharing product: Staff create documents and give Recipients access through Share links. This glossary describes the baseline app; terms for scheduled publishing, readable IDs, and search are not defined yet.
+A document-sharing product: Staff create documents and give Recipients access through Share links.
 
 ## People
 
@@ -29,6 +29,10 @@ _Avoid_: Content (when overloaded with Document), message
 **Document ID**:
 The internal numeric identifier assigned to each Document (shown as `#1`, `#2` in admin).
 _Avoid_: Slug, readable ID, share token
+
+**Readable ID**:
+A short, human-friendly identifier assigned to a Document for Staff reference (say aloud, type in admin, paste in email). Assigned automatically when the Document is created, derived from its Title. Not used as the sole secret in Share links.
+_Avoid_: Slug (when meaning recipient URL), share token, document ID
 
 ## Access
 
@@ -61,3 +65,29 @@ _Avoid_: Upload, publish
 **Create (share)**:
 Staff action that adds a new Share for a Document and produces a Share link.
 _Avoid_: Send, share (verb without qualifier)
+
+**Scheduled publish time**:
+The moment a Document becomes visible to Recipients through any of its Share links. One time per Document; all Shares for that Document follow it. When none is set, the Document is Visible to recipients as soon as a Share exists.
+_Avoid_: Publish date, go-live, embargo (as generic synonyms)
+
+**Schedule (document)**:
+Staff action that sets or changes a Document's Scheduled publish time. Recorded in the audit log as action `schedule` on the document.
+_Avoid_: Publish (verb), go live, update
+
+**Visible to recipients**:
+A Document whose Body and Title may be shown on the recipient view for a valid Share. Before the Scheduled publish time, the Document is not visible even when the Share token is valid.
+_Avoid_: Published, live, released
+
+**Not yet available**:
+The recipient-facing state when someone opens a valid Share link before the Document's Scheduled publish time. The message does not include the Scheduled publish time.
+_Avoid_: 404, expired link, draft
+
+## Discovery
+
+**Document search**:
+Staff lookup on the admin surface to find a Document by typing part of its Title or Readable ID before creating a Share.
+_Avoid_: Full-text search, fuzzy search, global search
+
+**Search query**:
+The text Staff enter in Document search; matched as a case-insensitive prefix against Title and Readable ID.
+_Avoid_: Filter, keyword, q
