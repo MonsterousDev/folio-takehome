@@ -2,8 +2,11 @@
 
 require __DIR__ . '/../lib/bootstrap.php';
 require __DIR__ . '/../lib/layout.php';
+require __DIR__ . '/../lib/readable_id.php';
+require __DIR__ . '/../lib/document_search.php';
 
 $staff = current_staff();
+$searchQuery = trim($_GET['q'] ?? '');
 $error = null;
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -13,26 +16,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($title === '' || $body === '') {
         $error = 'Title and body are required.';
     } else {
+        $readableId = allocate_readable_id($title, db());
         $stmt = db()->prepare('
-            INSERT INTO documents (title, body, created_by)
-            VALUES (?, ?, ?)
+            INSERT INTO documents (title, body, created_by, readable_id)
+            VALUES (?, ?, ?, ?)
         ');
-        $stmt->execute([$title, $body, $staff['id']]);
+        $stmt->execute([$title, $body, $staff['id'], $readableId]);
         $docId = (int) db()->lastInsertId();
 
-        audit_log('create', 'document', $docId, ['title' => $title]);
+        audit_log('create', 'document', $docId, ['title' => $title, 'readable_id' => $readableId]);
 
-        header('Location: /admin.php?created=' . $docId);
+        header('Location: /admin.php?created=' . $docId . '&readable_id=' . rawurlencode($readableId));
         exit;
     }
 }
 
-$docs = db()->query('
-    SELECT d.*, s.name AS creator_name
-    FROM documents d
-    JOIN staff s ON s.id = d.created_by
-    ORDER BY d.created_at DESC
-')->fetchAll();
+$docs = search_documents($searchQuery, db());
 
 render_header('Admin', $staff);
 ?>
@@ -41,7 +40,9 @@ render_header('Admin', $staff);
 <p class="page-subtitle">Create documents and generate share links for recipients.</p>
 
 <?php if (!empty($_GET['created'])): ?>
-    <div class="banner banner-success">Document #<?= (int) $_GET['created'] ?> created.</div>
+    <div class="banner banner-success">
+        Document <?= !empty($_GET['readable_id']) ? h($_GET['readable_id']) : '#' . (int) $_GET['created'] ?> created.
+    </div>
 <?php endif ?>
 
 <?php if ($error): ?>
@@ -64,14 +65,28 @@ render_header('Admin', $staff);
 </section>
 
 <section class="card">
-    <h2 class="card-title">Documents</h2>
+    <h2 class="card-title"><?= $searchQuery !== '' ? 'Search results' : 'Documents' ?></h2>
+    <form method="get" class="search-form">
+        <div class="form-field">
+            <label for="q">Find document to share</label>
+            <input
+                type="search"
+                id="q"
+                name="q"
+                value="<?= h($searchQuery) ?>"
+                placeholder="Search by title or readable ID…"
+            >
+        </div>
+        <button type="submit" class="btn">Search</button>
+    </form>
     <?php if (empty($docs)): ?>
-        <p class="empty">No documents yet.</p>
+        <p class="empty"><?= $searchQuery !== '' ? 'No documents match your search.' : 'No documents yet.' ?></p>
     <?php else: ?>
         <table class="data">
             <thead>
                 <tr>
                     <th>ID</th>
+                    <th>Readable ID</th>
                     <th>Title</th>
                     <th>Creator</th>
                     <th>Created</th>
@@ -82,6 +97,7 @@ render_header('Admin', $staff);
                 <?php foreach ($docs as $d): ?>
                     <tr>
                         <td class="id">#<?= (int) $d['id'] ?></td>
+                        <td class="id"><?= h($d['readable_id']) ?></td>
                         <td><?= h($d['title']) ?></td>
                         <td><?= h($d['creator_name']) ?></td>
                         <td><?= h($d['created_at']) ?></td>
