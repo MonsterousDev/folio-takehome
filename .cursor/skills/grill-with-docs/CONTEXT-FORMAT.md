@@ -1,6 +1,6 @@
 # CONTEXT.md Format
 
-Files live at **`Knowledgebase/CONTEXT.md`** (or under a subfolder when using `CONTEXT-MAP.md`).
+Files live at **`Knowledgebase/glossary/CONTEXT.md`**.
 
 ## Structure
 
@@ -33,27 +33,6 @@ _Avoid_: Client, buyer, account
 
 ## Single vs multi-context
 
-**Single context (default):** One `Knowledgebase/CONTEXT.md`.
+**This repo:** One glossary at `Knowledgebase/glossary/CONTEXT.md`.
 
-**Multiple contexts:** `Knowledgebase/CONTEXT-MAP.md` lists contexts, where they live, and how they relate:
-
-```md
-# Context Map
-
-## Contexts
-
-- [Ordering](./ordering/CONTEXT.md) — receives and tracks customer orders
-- [Billing](./billing/CONTEXT.md) — generates invoices and processes payments
-
-## Relationships
-
-- **Ordering → Billing**: Shared types for `CustomerId` and `Money`
-```
-
-Infer structure:
-
-- If `Knowledgebase/CONTEXT-MAP.md` exists, read it to find contexts
-- If only `Knowledgebase/CONTEXT.md` exists, single context
-- If neither exists, create `Knowledgebase/CONTEXT.md` lazily when the first term is resolved
-
-When multiple contexts exist, infer which one the current topic relates to. If unclear, ask.
+If neither exists, create it lazily when the first term is resolved.

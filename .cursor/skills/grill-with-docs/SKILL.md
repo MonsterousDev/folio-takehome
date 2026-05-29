@@ -13,38 +13,21 @@ If a question can be answered by exploring the codebase, explore the codebase in
 
 ## Project documentation layout
 
-All domain documentation lives under **`Knowledgebase/`** at the repo root (not repo-root `CONTEXT.md` or top-level `docs/adr/`).
-
-### Single context (default for this repo)
+All domain documentation lives under **`Knowledgebase/`**:
 
 ```
-/
-├── Knowledgebase/
-│   ├── CONTEXT.md
-│   └── adr/
-│       ├── 0001-example-decision.md
-│       └── 0002-another-decision.md
-├── schema.sql
-├── lib/bootstrap.php
-└── public/
+Knowledgebase/
+├── README.md
+├── glossary/
+│   └── CONTEXT.md          ← canonical domain language only
+├── decisions/
+│   └── 0001-example.md     ← ADRs (create lazily)
+└── notes/                  ← working notes (optional, not canonical)
 ```
 
-### Multiple contexts (only if needed later)
+Create files lazily — only when you have something to write. If no `glossary/CONTEXT.md` exists, create it when the first term is resolved. If no `decisions/` entry exists yet, create the first ADR when a decision qualifies.
 
-If `Knowledgebase/CONTEXT-MAP.md` exists, the map points to where each context lives:
-
-```
-/
-├── Knowledgebase/
-│   ├── CONTEXT-MAP.md
-│   ├── adr/                          ← system-wide decisions
-│   └── ordering/
-│       ├── CONTEXT.md
-│       └── adr/                      ← context-specific decisions
-└── src/
-```
-
-Create files lazily — only when you have something to write. If no `Knowledgebase/CONTEXT.md` exists, create it when the first term is resolved. If no `Knowledgebase/adr/` exists, create it when the first ADR is needed.
+Do not put glossary terms or ADRs in `notes/`. Do not put implementation details in `glossary/CONTEXT.md`.
 
 ## Codebase awareness
 
@@ -59,13 +42,13 @@ When exploring, prioritize Folio-specific surfaces:
 | Tests | `tests/test.php` |
 | Product intent | `README.md` (features, intentional ambiguity) |
 
-During exploration, also read existing `Knowledgebase/` files before challenging the plan.
+During exploration, read `Knowledgebase/glossary/CONTEXT.md` and relevant `Knowledgebase/decisions/` files before challenging the plan.
 
 ## During the session
 
 ### Challenge against the glossary
 
-When the user uses a term that conflicts with the existing language in `Knowledgebase/CONTEXT.md`, call it out immediately. "Your glossary defines 'cancellation' as X, but you seem to mean Y — which is it?"
+When the user uses a term that conflicts with the existing language in `Knowledgebase/glossary/CONTEXT.md`, call it out immediately. "Your glossary defines 'cancellation' as X, but you seem to mean Y — which is it?"
 
 ### Sharpen fuzzy language
 
@@ -81,23 +64,27 @@ When domain relationships are being discussed, stress-test them with specific sc
 
 When the user states how something works, check whether the code agrees. If you find a contradiction, surface it: "Your code cancels entire Orders, but you just said partial cancellation is possible — which is right?"
 
-### Update CONTEXT.md inline
+### Update glossary inline
 
-When a term is resolved, update `Knowledgebase/CONTEXT.md` right there. Don't batch these up — capture them as they happen. Use the format in [CONTEXT-FORMAT.md](CONTEXT-FORMAT.md).
+When a term is resolved, update `Knowledgebase/glossary/CONTEXT.md` right there. Don't batch these up — capture them as they happen. Use the format in [CONTEXT-FORMAT.md](CONTEXT-FORMAT.md).
 
-`Knowledgebase/CONTEXT.md` should be totally devoid of implementation details. Do not treat it as a spec, a scratch pad, or a repository for implementation decisions. It is a glossary and nothing else.
+`glossary/CONTEXT.md` should be totally devoid of implementation details. It is a glossary and nothing else.
 
-### Offer ADRs sparingly
+### Offer decisions sparingly
 
-Only offer to create an ADR when all three are true:
+Only offer to create a decision record when all three are true:
 
 1. **Hard to reverse** — the cost of changing your mind later is meaningful
 2. **Surprising without context** — a future reader will wonder "why did they do it this way?"
 3. **The result of a real trade-off** — there were genuine alternatives and you picked one for specific reasons
 
-If any of the three is missing, skip the ADR. Write ADRs under `Knowledgebase/adr/` using [ADR-FORMAT.md](ADR-FORMAT.md).
+If any of the three is missing, skip it. Write decision records under `Knowledgebase/decisions/` using [ADR-FORMAT.md](ADR-FORMAT.md).
+
+### Notes folder
+
+`Knowledgebase/notes/` is for optional working material (brainstorms, meeting scratch). Do not treat notes as canonical; promote resolved terms to glossary and qualified trade-offs to decisions.
 
 ## Additional resources
 
 - Glossary format: [CONTEXT-FORMAT.md](CONTEXT-FORMAT.md)
-- ADR format: [ADR-FORMAT.md](ADR-FORMAT.md)
+- Decision format: [ADR-FORMAT.md](ADR-FORMAT.md)
