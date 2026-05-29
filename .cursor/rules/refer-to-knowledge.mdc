@@ -1,0 +1,33 @@
+---
+description: Always consult and update Knowledgebase for decisions, glossary, and notes.
+alwaysApply: true
+---
+
+# Refer to Knowledgebase
+
+The single source of truth for Folio decisions, ubiquitous language, and
+working notes is **`Knowledgebase/`** at the repo root.
+
+## Before non-trivial work
+
+- Grep `Knowledgebase/decisions/` for ADRs touching the area.
+- Read `Knowledgebase/glossary/CONTEXT.md` for established terms; use those names in code and conversation.
+- Skim `Knowledgebase/notes/` for relevant brainstorms or narratives.
+
+## After meaningful decisions
+
+- Add a new ADR under `Knowledgebase/decisions/` following
+  `Knowledgebase/decisions/README.md`. Numbered ADRs are append-only;
+  supersede via a new ADR, never rewrite accepted ones.
+- Update `Knowledgebase/glossary/CONTEXT.md` when domain language is resolved or sharpened.
+- Cross-reference ADRs by sibling path from notes or glossary when helpful.
+
+## What goes where
+
+| Folder | Canonical? | Content |
+| --- | --- | --- |
+| `glossary/` | Yes | Domain language only — no implementation |
+| `decisions/` | Yes | Hard-to-reverse trade-offs (ADRs) |
+| `notes/` | No | Scratch, brainstorms; promote to glossary/decisions when settled |
+
+Do not store implementation specs in `glossary/`. Do not treat `notes/` as source of truth.
