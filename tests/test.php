@@ -44,5 +44,20 @@ test('seeded share link resolves to the seeded document', function () {
     assert_true($row['title'] === 'Welcome Packet', 'unexpected title: ' . var_export($row['title'], true));
 });
 
+test('001_document_features migration applied and seed readable_id is welcome-packet', function () {
+    $stmt = db()->prepare('SELECT 1 FROM schema_migrations WHERE filename = ?');
+    $stmt->execute(['001_document_features.sql']);
+    assert_true($stmt->fetch() !== false, 'expected 001_document_features.sql in schema_migrations');
+
+    $stmt = db()->prepare('SELECT readable_id FROM documents WHERE title = ?');
+    $stmt->execute(['Welcome Packet']);
+    $row = $stmt->fetch();
+    assert_true($row !== false, 'expected seeded Welcome Packet document');
+    assert_true(
+        $row['readable_id'] === 'welcome-packet',
+        'unexpected readable_id: ' . var_export($row['readable_id'], true)
+    );
+});
+
 echo "\n{$pass} passed, {$fail} failed.\n";
 exit($fail > 0 ? 1 : 0);
