@@ -3,6 +3,7 @@
 require __DIR__ . '/../lib/bootstrap.php';
 require __DIR__ . '/../lib/readable_id.php';
 require __DIR__ . '/../lib/document_search.php';
+require __DIR__ . '/../lib/schedule.php';
 
 system('php ' . escapeshellarg(__DIR__ . '/../seed.php') . ' > /dev/null', $rc);
 if ($rc !== 0) {
@@ -87,6 +88,22 @@ test('search_documents prefix matches title and readable_id not substring', func
 
     $titles = array_column(search_documents('welcome', $pdo), 'title');
     assert_true(in_array('Welcome Packet', $titles, true), 'welcome should match via readable_id');
+});
+
+test('document_is_visible respects publish_at in America/Chicago', function () {
+    assert_true(document_is_visible(['publish_at' => null]), 'null publish_at is visible');
+    assert_true(document_is_visible(['publish_at' => '']), 'empty publish_at is visible');
+    assert_true(
+        document_is_visible(['publish_at' => '2000-01-01 00:00:00']),
+        'past publish_at is visible'
+    );
+    assert_true(
+        !document_is_visible(['publish_at' => '2099-06-01 12:00:00']),
+        'future publish_at is not visible'
+    );
+
+    $parsed = parse_publish_at_input('2099-01-01T00:00');
+    assert_true($parsed === '2099-01-01 00:00:00', 'parse_publish_at_input: ' . var_export($parsed, true));
 });
 
 test('001_document_features migration applied and seed readable_id is welcome-packet', function () {

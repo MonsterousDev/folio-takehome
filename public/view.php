@@ -2,6 +2,7 @@
 
 require __DIR__ . '/../lib/bootstrap.php';
 require __DIR__ . '/../lib/layout.php';
+require __DIR__ . '/../lib/schedule.php';
 
 $token = $_GET['token'] ?? '';
 
@@ -21,6 +22,18 @@ if (!$doc) {
     <div class="centered-message">
         <h1>Share link not found</h1>
         <p>The link you used is invalid or has been removed.</p>
+    </div>
+    <?php
+    render_footer();
+    exit;
+}
+
+if (!document_is_visible($doc)) {
+    render_header('Not yet available');
+    ?>
+    <div class="centered-message">
+        <h1>Not yet available</h1>
+        <p>This document is not yet available.</p>
     </div>
     <?php
     render_footer();

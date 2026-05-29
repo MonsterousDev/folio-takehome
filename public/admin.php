@@ -4,6 +4,7 @@ require __DIR__ . '/../lib/bootstrap.php';
 require __DIR__ . '/../lib/layout.php';
 require __DIR__ . '/../lib/readable_id.php';
 require __DIR__ . '/../lib/document_search.php';
+require __DIR__ . '/../lib/schedule.php';
 
 $staff = current_staff();
 $searchQuery = trim($_GET['q'] ?? '');
@@ -16,18 +17,30 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($title === '' || $body === '') {
         $error = 'Title and body are required.';
     } else {
-        $readableId = allocate_readable_id($title, db());
-        $stmt = db()->prepare('
-            INSERT INTO documents (title, body, created_by, readable_id)
-            VALUES (?, ?, ?, ?)
-        ');
-        $stmt->execute([$title, $body, $staff['id'], $readableId]);
-        $docId = (int) db()->lastInsertId();
+        try {
+            $publishAt = parse_publish_at_input($_POST['publish_at'] ?? '');
+        } catch (InvalidArgumentException $e) {
+            $error = $e->getMessage();
+        }
 
-        audit_log('create', 'document', $docId, ['title' => $title, 'readable_id' => $readableId]);
+        if ($error === null) {
+            $readableId = allocate_readable_id($title, db());
+            $stmt = db()->prepare('
+                INSERT INTO documents (title, body, created_by, readable_id, publish_at)
+                VALUES (?, ?, ?, ?, ?)
+            ');
+            $stmt->execute([$title, $body, $staff['id'], $readableId, $publishAt]);
+            $docId = (int) db()->lastInsertId();
 
-        header('Location: /admin.php?created=' . $docId . '&readable_id=' . rawurlencode($readableId));
-        exit;
+            $auditDetails = ['title' => $title, 'readable_id' => $readableId];
+            if ($publishAt !== null) {
+                $auditDetails['publish_at'] = $publishAt;
+            }
+            audit_log('create', 'document', $docId, $auditDetails);
+
+            header('Location: /admin.php?created=' . $docId . '&readable_id=' . rawurlencode($readableId));
+            exit;
+        }
     }
 }
 
@@ -60,6 +73,10 @@ render_header('Admin', $staff);
             <label for="body">Body</label>
             <textarea id="body" name="body" required></textarea>
         </div>
+        <div class="form-field">
+            <label for="publish_at">Scheduled publish time (optional)</label>
+            <input type="datetime-local" id="publish_at" name="publish_at">
+        </div>
         <button type="submit" class="btn">Create document</button>
     </form>
 </section>
@@ -88,6 +105,7 @@ render_header('Admin', $staff);
                     <th>ID</th>
                     <th>Readable ID</th>
                     <th>Title</th>
+                    <th>Schedule</th>
                     <th>Creator</th>
                     <th>Created</th>
                     <th></th>
@@ -99,6 +117,7 @@ render_header('Admin', $staff);
                         <td class="id">#<?= (int) $d['id'] ?></td>
                         <td class="id"><?= h($d['readable_id']) ?></td>
                         <td><?= h($d['title']) ?></td>
+                        <td><?= h(format_schedule_label($d['publish_at'] ?? null)) ?></td>
                         <td><?= h($d['creator_name']) ?></td>
                         <td><?= h($d['created_at']) ?></td>
                         <td><a href="/share.php?doc=<?= (int) $d['id'] ?>" class="btn-link">Create share →</a></td>
